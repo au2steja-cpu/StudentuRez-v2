@@ -37,12 +37,12 @@ Rezultatai testuotiFaila(int dydis, int kartai, Rusiuoti rusiuoti, Strategija st
 		rez.rusiavimai.push_back(t.elapsed());
 
 		t.reset();
-		C vargsiukai, kietiakai;
+		C vargsiukai, kietukai;
 		const C* kietiakuSaltinis = &grupe;
 		switch (strategija) {
 		case Strategija::Pirma:
-			dalintiStrategija1(grupe, vargsiukai, kietiakai);
-			kietiakuSaltinis = &kietiakai;
+			dalintiStrategija1(grupe, vargsiukai, kietukai);
+			kietiakuSaltinis = &kietukai;
 			break;
 		case Strategija::Antra:
 			dalintiStrategija2(grupe, vargsiukai);
