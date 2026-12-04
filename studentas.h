@@ -11,7 +11,6 @@ constexpr double IslaikymoRiba = 5.0;
 // v1.1: struct pakeistas klase. Duomenys privatus, prieiga per get'erius ir set'erius.
 class Studentas {
 public:
-	// --- konstruktoriai, priskyrimo operatoriai, destruktorius (Rule of Five) ---
 	Studentas();
 	Studentas(std::string vardas, std::string pavarde, std::vector<int> paz, int egzaminas);
 	Studentas(const Studentas& kitas);
