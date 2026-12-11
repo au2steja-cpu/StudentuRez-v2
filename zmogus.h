@@ -3,13 +3,8 @@
 #include <string>
 #include <utility>
 
-// v1.5: abstrakti bazine klase. Aprasomi tik bendri zmogaus duomenys (vardas, pavarde).
-// Klase abstrakti, nes turi GRYNAS VIRTUALIAS funkcijas (= 0): Zmogus objekto sukurti negalima,
-// objektus galima gauti tik is isvestiniu klasiu (pvz. Studentas).
 class Zmogus {
 public:
-	// Virtualus destruktorius: naikinant isvestinio tipo objekta per Zmogus rodykle,
-	// iskvieciamas ir isvestines klases destruktorius.
 	virtual ~Zmogus() {
 		if (pranesimai) std::cout << "  [Zmogus destruktorius] " << vardas_ << "\n";
 	}
@@ -19,23 +14,17 @@ public:
 	void setVardas(std::string vardas) { vardas_ = std::move(vardas); }
 	void setPavarde(std::string pavarde) { pavarde_ = std::move(pavarde); }
 
-	// Gryna virtuali funkcija: kiekviena isvestine klase pati nusprendzia, kaip isvedama.
 	virtual void spausdinti(std::ostream& out) const = 0;
-	// Gryna virtuali funkcija: isvestines klases tipo pavadinimas.
 	virtual std::string tipas() const = 0;
 
-	// Polimorfine isvestis: out << zmogus iskviecia isvestines klases spausdinti().
 	friend std::ostream& operator<<(std::ostream& out, const Zmogus& z) {
 		z.spausdinti(out);
 		return out;
 	}
 
-	// Pranesimai konstruktoriuose / destruktoriuose (tik demonstracijai, pagal nutylejima isjungta).
 	static inline bool pranesimai = false;
 
 protected:
-	// Konstruktoriai ir priskyrimo operatoriai apsaugoti (protected): juos gali naudoti tik isvestines klases,
-	// o isoreje Zmogus kopijuoti ar kurti negalima (tai taip pat apsaugo nuo objektu "nupjovimo" - slicing).
 	Zmogus() : vardas_(), pavarde_() {}
 
 	Zmogus(std::string vardas, std::string pavarde)
