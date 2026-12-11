@@ -19,11 +19,7 @@ template <> struct KonteinerioVardas<std::vector<Studentas>> { static constexpr 
 template <> struct KonteinerioVardas<std::list<Studentas>> { static constexpr const char* vardas = "list"; };
 
 namespace detail {
-	inline void rasytiAntraste(std::ostream& out) {
-		out << std::left << std::setw(plotis) << "Vardas" << "|";
-		out << std::setw(utf8Plotis("Pavarde")) << "Pavarde" << "|";
-		out << std::setw(plotis) << "Galutinis" << "|\n";
-	}
+	inline void rasytiAntraste(std::ostream& out) { studentoAntraste(out); }
 
 	template <typename C, typename Cmp>
 	void rusiuoti(C& c, Cmp cmp) {

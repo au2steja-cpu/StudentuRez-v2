@@ -66,7 +66,7 @@ int main(int argc, char* argv[]) {
 	SetConsoleCP(CP_UTF8);
 #endif
 	// argumentai: [maksimalus failo dydis] [kiek kartu kartoti kiekviena testa]
-	int maxFailas = 100000;
+	int maxFailas = 10000000;
 	int kartai = 3;
 	try {
 		if (argc > 1) maxFailas = std::stoi(argv[1]);
@@ -82,13 +82,19 @@ int main(int argc, char* argv[]) {
 	}
 	std::cout << std::fixed << std::setprecision(3);
 
-	std::cout << "--- Studentu rezultatai v1.1 ---\n"
-		<< "[1] - Rankinis ivedimas (rodomi objektu atminties adresai)\n"
-		<< "[2] - Konteineriu testavimas (vector vs list, 1-3 strategijos)\n"
+	std::cout << "--- Studentu rezultatai v1.2 ---\n"
+		<< "[1] - Rankinis ivedimas (klaviatura, operator>>)\n"
+		<< "[2] - Automatinis ivedimas (sugeneruoti studentai, operator>>)\n"
+		<< "[3] - Ivestis is failo (operator>>)\n"
+		<< "[4] - Rule of three demonstracija\n"
+		<< "[5] - Konteineriu testavimas (vector vs list, 1-3 strategijos)\n"
 		<< "[0] - Iseiti\n";
-	switch (ivestiSkaiciu("Pasirinkite programos rezima: ", 0, 2)) {
-	case 1: rankinisIvedimas(); break;
-	case 2: testavimas(maxFailas, kartai); break;
+	switch (ivestiSkaiciu("Pasirinkite programos rezima: ", 0, 5)) {
+	case 1: studentuIsvestis(rankinisIvedimas()); break;
+	case 2: studentuIsvestis(automatinisIvedimas()); break;
+	case 3: studentuIsvestis(ivestisIsFailo()); break;
+	case 4: ruleOfThreeDemonstracija(); break;
+	case 5: testavimas(maxFailas, kartai); break;
 	default: break;
 	}
 }

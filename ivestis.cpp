@@ -1,59 +1,159 @@
 #include "ivestis.h"
 
+#include <algorithm>
+#include <chrono>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <random>
+#include <sstream>
 #include <string>
 
+#include "failai.h"
+#include "konteineriai.h"
 #include "utils.h"
 
 namespace {
-	Studentas ivestiStudenta() {
-		std::string vardas, pavarde;
-		std::vector<int> paz;
-		std::cout << "\n--- Naujas studentas ---\n";
-		std::cout << "Vardas: ";
-		std::getline(std::cin >> std::ws, vardas);
-		std::cout << "Pavarde: ";
-		std::getline(std::cin >> std::ws, pavarde);
-		const int n = ivestiSkaiciu("Namu darbu kiekis (0-20): ", 0, 20);
-		for (int i = 0; i < n; i++) {
-			paz.push_back(ivestiSkaiciu("Namu darbo pazymys " + std::to_string(i + 1) + " (1-10): ", 1, 10));
-		}
-		const int egzaminas = ivestiSkaiciu("Egzamino pazymys (1-10): ", 1, 10);
-		Studentas s(std::move(vardas), std::move(pavarde), std::move(paz), egzaminas);
-		s.skaiciuotiGalutini();
-		return s;
-	}
+	constexpr size_t RODOMA_EKRANE = 20;
 
-	template <typename C>
-	void spausdintiSuAdresais(const std::string& pavadinimas, const C& grupe) {
-		std::cout << "\n=== " << pavadinimas << " (elementu: " << grupe.size() << ") ===\n";
-		std::cout << std::left << std::setw(utf8Plotis("Vardas")) << "Vardas"
-			<< std::setw(utf8Plotis("Pavarde")) << "Pavarde"
-			<< std::setw(12) << "Galutinis" << "Adresas\n";
-		std::cout << std::fixed << std::setprecision(2);
-		for (const Studentas& s : grupe) {
-			std::cout << std::left << std::setw(utf8Plotis(s.vardas())) << s.vardas()
-				<< std::setw(utf8Plotis(s.pavarde())) << s.pavarde()
-				<< std::setw(12) << s.galutinis()
-				<< static_cast<const void*>(&s) << "\n";
-		}
+	void spausdintiBusena(const char* pavadinimas, const Studentas& s) {
+		std::cout << "   " << pavadinimas << ": " << s.vardas() << " " << s.pavarde()
+			<< ", pazymiu: " << s.pazymiai().size() << ", galutinis: " << s.galutinis()
+			<< ", objektas " << &s << ", pazymiu atmintis " << static_cast<const void*>(s.pazymiai().data()) << "\n";
 	}
 }
 
-void rankinisIvedimas() {
-	std::vector<Studentas> vec;
-	std::list<Studentas> lst;
+// 1) Rankinis ivedimas: std::cin >> Studentas
+std::vector<Studentas> rankinisIvedimas() {
+	std::vector<Studentas> studentai;
+	std::cout << "\nIveskite studenta VIENOJE eiluteje: Vardas Pavarde nd1 nd2 ... egzaminas\n"
+		<< "(pazymiai nuo " << min_paz << " iki " << max_paz << ", paskutinis skaicius yra egzamino pazymys)\n"
+		<< "Pavyzdys: Jonas Jonaitis 8 9 10 7 9\n";
+	while (true) {
+		std::cout << "Studentas: ";
+		Studentas s;
+		if (std::cin >> s) {
+			studentai.push_back(std::move(s));
+		}
+		else if (std::cin.eof()) {
+			break;
+		}
+		else {
+			std::cin.clear();
+			std::cout << "Neteisingas formatas. Reikia: Vardas Pavarde nd1 ... egzaminas (pazymiai " << min_paz << "-" << max_paz << ").\n";
+			continue;
+		}
+		if (!taipArNe("Ar ivesti dar viena studenta? [y/n] ")) break;
+	}
+	return studentai;
+}
 
-	do {
-		Studentas s = ivestiStudenta();
-		vec.push_back(s);
-		lst.push_back(std::move(s));
-	} while (taipArNe("Ar ivesti dar viena studenta? [y/n] "));
+// 2) Automatinis ivedimas: atsitiktinai sugeneruota eilute nuskaitoma per std::istringstream >> Studentas
+std::vector<Studentas> automatinisIvedimas() {
+	const int kiekis = ivestiSkaiciu("Kiek studentu sugeneruoti? (1-50): ", 1, 50);
+	const auto seed = std::chrono::high_resolution_clock::now().time_since_epoch().count();
+	std::mt19937 gen(static_cast<std::mt19937::result_type>(seed));
+	std::uniform_int_distribution<int> pazDist(min_paz, max_paz);
+	std::uniform_int_distribution<int> ndDist(1, 8);
 
-	spausdintiSuAdresais("std::vector", vec);
-	spausdintiSuAdresais("std::list", lst);
-	std::cout << "\nPastaba: std::vector elementai guli vienas salia kito (adresu skirtumas = sizeof(Studentas) = "
-		<< sizeof(Studentas) << " B), o std::list elementai issklaidyti atmintyje (kiekvienas mazgas "
-		<< "alokuojamas atskirai).\n";
+	std::vector<Studentas> studentai;
+	for (int i = 1; i <= kiekis; i++) {
+		std::ostringstream eilute;
+		eilute << "Vardenis" << i << " Pavardenis" << i;
+		const int nd = ndDist(gen);
+		for (int j = 0; j < nd; j++) eilute << " " << pazDist(gen);
+		eilute << " " << pazDist(gen);  // egzaminas
+
+		std::istringstream srautas(eilute.str());
+		Studentas s;
+		if (srautas >> s) {
+			std::cout << "Sugeneruota eilute: " << eilute.str() << "\n";
+			studentai.push_back(std::move(s));
+		}
+	}
+	return studentai;
+}
+
+// 3) Ivestis is failo: std::ifstream >> Studentas
+std::vector<Studentas> ivestisIsFailo() {
+	const std::string numatytasis = failoPavadinimas("kursiokai", 1000);
+	std::cout << "Failo pavadinimas (Enter = " << numatytasis << ", sugeneruojamas jei jo nera): ";
+	std::string pavadinimas;
+	std::getline(std::cin, pavadinimas);
+	if (pavadinimas.empty()) {
+		pavadinimas = numatytasis;
+		if (!std::ifstream(pavadinimas)) generuotiFaila(1000);
+	}
+
+	std::ifstream failas(pavadinimas);
+	if (!failas) {
+		std::cout << "Nepavyko atidaryti failo " << pavadinimas << "\n";
+		return {};
+	}
+
+	std::string antraste;
+	std::getline(failas, antraste);  // pirma eilute yra lenteles antraste (Vardas Pavarde Nd1 ... Egzaminas)
+
+	std::vector<Studentas> studentai;
+	Studentas s;
+	while (failas >> s) studentai.push_back(s);
+	if (!failas.eof()) {
+		std::cout << "Perspejimas: neteisinga eilute po " << studentai.size() << " nuskaitytu studentu, skaitymas sustabdytas.\n";
+	}
+	std::cout << "Nuskaityta studentu: " << studentai.size() << "\n";
+	return studentai;
+}
+
+// Isvestis: ekranas (std::cout << Studentas) ir failas (std::ofstream << Studentas)
+void studentuIsvestis(const std::vector<Studentas>& studentai) {
+	if (studentai.empty()) {
+		std::cout << "Nera studentu, ko isvesti.\n";
+		return;
+	}
+	std::cout << std::fixed << std::setprecision(2) << "\n";
+	studentoAntraste(std::cout);
+	const size_t rodyti = std::min(studentai.size(), RODOMA_EKRANE);
+	for (size_t i = 0; i < rodyti; i++) std::cout << studentai[i];
+	if (studentai.size() > rodyti) {
+		std::cout << "... rodoma " << rodyti << " is " << studentai.size() << " studentu\n";
+	}
+
+	if (taipArNe("Ar irasyti visus studentus i faila studentai_isvestis.txt? [y/n] ")) {
+		isvestiStudentus(studentai, "studentai_isvestis.txt");
+		std::cout << "Irasyta studentu: " << studentai.size() << " i studentai_isvestis.txt\n";
+	}
+}
+
+void ruleOfThreeDemonstracija() {
+	std::cout << std::fixed << std::setprecision(2);
+	std::cout << "\n=== Rule of three demonstracija ===\n";
+	Studentas::rodytiPranesimus(true);
+	{
+		std::cout << "\n1) Konstruktorius su parametrais: Studentas a(\"Jonas\", \"Jonaitis\", {8, 9, 10}, 9)\n";
+		Studentas a("Jonas", "Jonaitis", { 8, 9, 10 }, 9);
+		a.skaiciuotiGalutini();
+
+		std::cout << "\n2) Kopijavimo konstruktorius: Studentas b = a;  (tada keiciame tik b)\n";
+		Studentas b = a;
+		b.setVardas("Petras");
+		b.pridetiPazymi(1);
+		b.skaiciuotiGalutini();
+		spausdintiBusena("a", a);
+		spausdintiBusena("b", b);
+		std::cout << "   -> a nepasikeite, o pazymiu atmintis skiriasi: tai gilioji kopija.\n";
+
+		std::cout << "\n3) Kopijavimo priskyrimo operatorius: c = a;  (c pries tai buvo kitas studentas)\n";
+		Studentas c("Ona", "Onaite", { 5 }, 5);
+		c = a;
+		spausdintiBusena("c", c);
+		std::cout << "   -> c dabar turi a duomenis, bet savo atminti.\n";
+
+		std::cout << "\n4) Savaiminis priskyrimas: c = c;  (apsauga if (this != &kitas))\n";
+		c = c;
+		spausdintiBusena("c", c);
+
+		std::cout << "\n5) Destruktoriai: baigiasi blokas, objektai naikinami atvirkstine kurimo tvarka (c, b, a)\n";
+	}
+	Studentas::rodytiPranesimus(false);
+	std::cout << "\nDemonstracija baigta.\n";
 }
