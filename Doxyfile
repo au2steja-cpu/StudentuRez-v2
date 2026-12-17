@@ -1,0 +1,47 @@
+# Doxygen konfiguracija. Dokumentacija generuojama komanda:  doxygen Doxyfile
+# (arba: cmake --build build --target docs). Rezultatas: doxygen/index.html
+PROJECT_NAME           = "Studentų rezultatai"
+PROJECT_NUMBER         = 2.0.0
+PROJECT_BRIEF          = "Studentų rezultatų apdorojimas: klasės Zmogus ir Studentas, vector/list palyginimas"
+OUTPUT_LANGUAGE        = English
+INPUT_ENCODING         = UTF-8
+OUTPUT_DIRECTORY       = .
+HTML_OUTPUT            = doxygen
+CREATE_SUBDIRS         = NO
+
+# Kas dokumentuojama
+INPUT                  = zmogus.h studentas.h studentas.cpp konteineriai.h utils.h failai.h results.h timer.h ivestis.h benchmark.h mainpage.dox
+FILE_PATTERNS          = *.h *.cpp *.dox
+RECURSIVE              = NO
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = YES
+EXTRACT_STATIC         = YES
+EXTRACT_ANON_NSPACES   = NO
+HIDE_UNDOC_MEMBERS     = NO
+JAVADOC_AUTOBRIEF      = YES
+MARKDOWN_SUPPORT       = YES
+ENABLE_PREPROCESSING   = YES
+ENABLED_SECTIONS       =
+
+# Isvestis
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+GENERATE_XML           = NO
+GENERATE_TREEVIEW      = YES
+SEARCHENGINE           = NO
+SOURCE_BROWSER         = NO
+FULL_PATH_NAMES        = NO
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
+
+# Klasiu diagramos (reikia Graphviz: dot)
+HAVE_DOT               = YES
+CLASS_GRAPH            = YES
+COLLABORATION_GRAPH    = YES
+UML_LOOK               = YES
+TEMPLATE_RELATIONS     = YES
+INCLUDE_GRAPH          = YES
+INCLUDED_BY_GRAPH      = YES
+CALL_GRAPH             = NO
+DOT_IMAGE_FORMAT       = svg
+DOT_CLEANUP            = YES
