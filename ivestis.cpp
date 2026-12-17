@@ -94,7 +94,7 @@ std::vector<Studentas> ivestisIsFailo() {
 	}
 
 	std::string antraste;
-	std::getline(failas, antraste);  // pirma eilute yra lenteles antraste (Vardas Pavarde Nd1 ... Egzaminas)
+	std::getline(failas, antraste);
 
 	std::vector<Studentas> studentai;
 	Studentas s;
@@ -106,7 +106,6 @@ std::vector<Studentas> ivestisIsFailo() {
 	return studentai;
 }
 
-// Isvestis: ekranas (std::cout << Studentas) ir failas (std::ofstream << Studentas)
 void studentuIsvestis(const std::vector<Studentas>& studentai) {
 	if (studentai.empty()) {
 		std::cout << "Nera studentu, ko isvesti.\n";
@@ -182,7 +181,7 @@ void abstraktiKlaseDemonstracija() {
 		std::cout << "\nzmogus->tipas() = " << zmogus->tipas() << "   (virtuali funkcija iskviecia Studentas versija)\n";
 		std::cout << std::fixed << std::setprecision(2);
 		studentoAntraste(std::cout);
-		std::cout << *zmogus;  // Zmogus operator<< -> virtualus spausdinti() -> Studentas eilute
+		std::cout << *zmogus;
 		std::cout << "\nNaikinama per Zmogus rodykle: virtualus destruktorius iskviecia abu destruktorius:\n";
 	}
 	Studentas::rodytiPranesimus(false);

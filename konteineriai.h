@@ -110,8 +110,6 @@ namespace detail {
 	inline bool vargsiukas(const Studentas& st) { return st.galutinis() < IslaikymoRiba; }
 }
 
-// 1 strategija: studentai kopijuojami i du NAUJUS konteinerius (vargsiukai ir kietiakai),
-// bendras konteineris `grupe` lieka nepakites.
 template <typename C>
 void dalintiStrategija1(const C& grupe, C& vargsiukai, C& kietiakai) {
 	std::copy_if(grupe.begin(), grupe.end(), std::back_inserter(vargsiukai),
@@ -120,8 +118,6 @@ void dalintiStrategija1(const C& grupe, C& vargsiukai, C& kietiakai) {
 		[](const Studentas& st) { return !detail::vargsiukas(st); });
 }
 
-// 2 strategija: sukuriamas tik vienas naujas konteineris (vargsiukai); jie nukopijuojami
-// (std::copy_if) ir istrinami is bendro konteinerio. `grupe` po funkcijos lieka tik kietiakai.
 template <typename C>
 void dalintiStrategija2(C& grupe, C& vargsiukai) {
 	std::copy_if(grupe.begin(), grupe.end(), std::back_inserter(vargsiukai),
@@ -135,9 +131,6 @@ void dalintiStrategija2(C& grupe, C& vargsiukai) {
 	}
 }
 
-// 3 strategija: optimizuota 2 strategija. Nieko nekopijuojama:
-//  - vector: std::stable_partition (islaiko tvarka) + vargsiuku perkelimas (move) ir vienas erase;
-//  - list:   mazgai perkeliami std::list::splice (be alokavimo ir be kopijavimo).
 template <typename C>
 void dalintiStrategija3(C& grupe, C& vargsiukai) {
 	if constexpr (detail::arAtsitiktinisPrieiga<C>()) {

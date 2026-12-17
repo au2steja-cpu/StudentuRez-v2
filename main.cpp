@@ -65,7 +65,6 @@ int main(int argc, char* argv[]) {
 	SetConsoleOutputCP(CP_UTF8);
 	SetConsoleCP(CP_UTF8);
 #endif
-	// argumentai: [maksimalus failo dydis] [kiek kartu kartoti kiekviena testa]
 	int maxFailas = 10000000;
 	int kartai = 3;
 	try {
@@ -82,7 +81,7 @@ int main(int argc, char* argv[]) {
 	}
 	std::cout << std::fixed << std::setprecision(3);
 
-	std::cout << "--- Studentu rezultatai v1.5 ---\n"
+	std::cout << "--- Studentu rezultatai v2.0 ---\n"
 		<< "[1] - Rankinis ivedimas (klaviatura, operator>>)\n"
 		<< "[2] - Automatinis ivedimas (sugeneruoti studentai, operator>>)\n"
 		<< "[3] - Ivestis is failo (operator>>)\n"
