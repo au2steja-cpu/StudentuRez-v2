@@ -1,0 +1,32 @@
+/**
+ * @mainpage Studentų rezultatai
+ *
+ * C++ programa studentų rezultatams skaičiuoti, rūšiuoti ir skaidyti į dvi grupes
+ * („vargšiukai“ ir „kietiakai“), lyginant `std::vector` ir `std::list` konteinerius.
+ *
+ * @section klases Pagrindinės klasės
+ * - @ref Zmogus – **abstrakti bazinė klasė** (vardas, pavardė). Objektų kurti negalima.
+ * - @ref Studentas – išvestinė klasė iš @ref Zmogus (pažymiai, egzaminas, galutinis balas,
+ *   Rule of three, perkrauti įvesties (@ref operator>>) ir išvesties (`operator<<`) operatoriai).
+ * - @ref Timer – laikmatis testams.
+ * - @ref Rezultatai – testų rezultatų struktūra.
+ *
+ * @section sablonai Konteinerių šablonai (konteineriai.h)
+ * - @ref nuskaitytiStudentus, @ref isvestiStudentus – failų skaitymas ir rašymas;
+ * - @ref rusiuotiStudentus – rūšiavimas;
+ * - @ref dalintiStrategija1, @ref dalintiStrategija2, @ref dalintiStrategija3 – trys skaidymo strategijos.
+ *
+ * @section testai Unit testai
+ * Klasės testuojamos Catch2 testais (katalogas `tests/`). Paleidimas:
+ * @code
+ * cmake -S . -B build
+ * cmake --build build --config Release
+ * ctest --test-dir build -C Release --output-on-failure
+ * @endcode
+ *
+ * @section dok Dokumentacijos generavimas
+ * @code
+ * doxygen Doxyfile
+ * @endcode
+ * Rezultatas: `doxygen/index.html`.
+ */
