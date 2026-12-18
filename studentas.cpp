@@ -5,6 +5,7 @@
 #include <iostream>
 #include <sstream>
 
+#include "skaiciavimai.h"
 #include "utils.h"
 
 namespace {
@@ -26,7 +27,7 @@ Studentas::Studentas() : Zmogus(), paz_(), egzaminas_(0), galutinis_(0.0) {}
 // Konstruktorius su parametrais: pirma sukuriama bazine dalis (Zmogus), po to Studentas
 Studentas::Studentas(std::string vardas, std::string pavarde, std::vector<int> paz, int egzaminas)
 	: Zmogus(std::move(vardas), std::move(pavarde)), paz_(std::move(paz)),
-	  egzaminas_(egzaminas), galutinis_(0.0) {
+	egzaminas_(egzaminas), galutinis_(0.0) {
 	if (pranesimai) std::cout << "  [Studentas konstruktorius] sukurtas " << this->vardas() << " (objektas " << this << ")\n";
 }
 
@@ -40,7 +41,7 @@ Studentas::Studentas(const Studentas& kitas)
 // Perkelimo konstruktorius
 Studentas::Studentas(Studentas&& kitas) noexcept
 	: Zmogus(std::move(kitas)), paz_(std::move(kitas.paz_)),
-	  egzaminas_(kitas.egzaminas_), galutinis_(kitas.galutinis_) {
+	egzaminas_(kitas.egzaminas_), galutinis_(kitas.galutinis_) {
 	kitas.egzaminas_ = 0;
 	kitas.galutinis_ = 0.0;
 }
@@ -77,7 +78,8 @@ Studentas::~Studentas() {
 }
 
 void Studentas::skaiciuotiGalutini() {
-	galutinis_ = 0.4 * vidurkis(paz_) + 0.6 * egzaminas_;
+	// Skaiciavimas atliekamas DLL (studentu_skaiciavimai)
+	galutinis_ = studentu_galutinis(paz_.data(), paz_.size(), egzaminas_);
 }
 
 void studentoAntraste(std::ostream& out) {
@@ -96,8 +98,8 @@ void Studentas::spausdinti(std::ostream& out) const {
 std::istream& operator>>(std::istream& in, Studentas& s) {
 	std::string eilute;
 	do {
-		if (!std::getline(in, eilute)) return in;  // srauto pabaiga: getline pats nustato failbit
-	} while (tuscia(eilute));                      // tuscios eilutes praleidziamos
+		if (!std::getline(in, eilute)) return in;
+	} while (tuscia(eilute));
 
 	std::istringstream eilutesSrautas(eilute);
 	std::string vardas, pavarde, zodis;
@@ -115,7 +117,7 @@ std::istream& operator>>(std::istream& in, Studentas& s) {
 		}
 		skaiciai.push_back(sk);
 	}
-	if (skaiciai.empty()) {  // reikia bent egzamino pazymio
+	if (skaiciai.empty()) {
 		in.setstate(std::ios::failbit);
 		return in;
 	}
