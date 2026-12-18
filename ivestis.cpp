@@ -64,7 +64,7 @@ std::vector<Studentas> automatinisIvedimas() {
 		eilute << "Vardenis" << i << " Pavardenis" << i;
 		const int nd = ndDist(gen);
 		for (int j = 0; j < nd; j++) eilute << " " << pazDist(gen);
-		eilute << " " << pazDist(gen);  // egzaminas
+		eilute << " " << pazDist(gen);  
 
 		std::istringstream srautas(eilute.str());
 		Studentas s;
@@ -94,7 +94,7 @@ std::vector<Studentas> ivestisIsFailo() {
 	}
 
 	std::string antraste;
-	std::getline(failas, antraste);  // pirma eilute yra lenteles antraste (Vardas Pavarde Nd1 ... Egzaminas)
+	std::getline(failas, antraste);
 
 	std::vector<Studentas> studentai;
 	Studentas s;
@@ -182,7 +182,7 @@ void abstraktiKlaseDemonstracija() {
 		std::cout << "\nzmogus->tipas() = " << zmogus->tipas() << "   (virtuali funkcija iskviecia Studentas versija)\n";
 		std::cout << std::fixed << std::setprecision(2);
 		studentoAntraste(std::cout);
-		std::cout << *zmogus;  // Zmogus operator<< -> virtualus spausdinti() -> Studentas eilute
+		std::cout << *zmogus;
 		std::cout << "\nNaikinama per Zmogus rodykle: virtualus destruktorius iskviecia abu destruktorius:\n";
 	}
 	Studentas::rodytiPranesimus(false);
