@@ -1,7 +1,9 @@
 #include "studentas.h"
 
 #include <iomanip>
+#include <istream>
 #include <ostream>
+#include <sstream>
 
 #include "utils.h"
 
@@ -60,6 +62,35 @@ Studentas::~Studentas() {}
 
 void Studentas::skaiciuotiGalutini() {
 	galutinis_ = 0.4 * vidurkis(paz_) + 0.6 * egzaminas_;
+}
+
+std::istream& operator>>(std::istream& in, Studentas& s) {
+	std::string eilute;
+	if (!std::getline(in >> std::ws, eilute)) return in;
+
+	std::istringstream duomenys(eilute);
+	std::string vardas, pavarde;
+	std::vector<int> paz;
+	if (!(duomenys >> vardas >> pavarde)) {
+		in.setstate(std::ios::failbit);
+		return in;
+	}
+
+	int reiksme;
+	while (duomenys >> reiksme) paz.push_back(reiksme);
+	if (paz.empty()) {
+		in.setstate(std::ios::failbit);
+		return in;
+	}
+
+	const int egzaminas = paz.back();
+	paz.pop_back();
+	s.vardas_ = std::move(vardas);
+	s.pavarde_ = std::move(pavarde);
+	s.paz_ = std::move(paz);
+	s.egzaminas_ = egzaminas;
+	s.skaiciuotiGalutini();
+	return in;
 }
 
 std::ostream& operator<<(std::ostream& out, const Studentas& s) {

@@ -68,13 +68,18 @@ void nuskaitytiStudentus(C& grupe, const std::string& filename) {
 }
 
 template <typename C>
-void isvestiStudentus(const C& grupe, const std::string& filename) {
-	std::ofstream out(filename);
+void isvestiStudentus(const C& grupe, std::ostream& out) {
 	out << std::fixed << std::setprecision(2);
 	detail::rasytiAntraste(out);
 	for (const Studentas& s : grupe) {
 		out << s;
 	}
+}
+
+template <typename C>
+void isvestiStudentus(const C& grupe, const std::string& filename) {
+	std::ofstream out(filename);
+	isvestiStudentus(grupe, out);
 }
 
 template <typename C>

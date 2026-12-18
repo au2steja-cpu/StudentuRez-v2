@@ -37,6 +37,7 @@ public:
 	void skaiciuotiGalutini();
 
 	// Isvedimas i srauta (viena lentelės eilutė: vardas | pavarde | galutinis)
+	friend std::istream& operator>>(std::istream& in, Studentas& s);
 	friend std::ostream& operator<<(std::ostream& out, const Studentas& s);
 
 private:

@@ -77,13 +77,14 @@ void automatinisIvedimas() {
 	std::istringstream srautas(tekstas.str());
 	std::vector<Studentas> studentai;
 	Studentas s;
-	while (srautas >> s) studentai.push_back(std::move(s));
+	while (srautas >> s)
+    studentai.push_back(std::move(s));
 
 	std::cout << "Sugeneruota ir nuskaityta studentu: " << studentai.size() << "\n";
 	isvestiRezultatus(studentai, 20);
 }
 
-void ivedimasIsFailo() {
+static void ivedimasIsFailo() {
 	std::string failas;
 	std::cout << "Failo pavadinimas (pvz. kursiokai1000.txt): ";
 	std::getline(std::cin >> std::ws, failas);
