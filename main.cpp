@@ -16,7 +16,7 @@
 #include "failai.h"
 #include "ivestis.h"
 #include "results.h"
-#include "skaiciavimai.h"
+0.4 * homework_average + 0.6 * exam
 #include "studentas.h"
 #include "timer.h"
 #include "utils.h"
